@@ -5,7 +5,7 @@
 1. Download the latest release of the mod and place it in your Minecraft server's `mods` folder.
 2. Start the server once to generate the configuration file at:
    
-   server folder/config/lyumix-discord-auth/config.hocon
+   `server folder/config/lyumix-discord-auth/config.hocon`
 
 3. Stop the server before making changes to the config file.
 
@@ -13,65 +13,81 @@
 
 After the first run, open `config.hocon` with a text editor to configure the mod.
 
-### General Settings
+### Database Settings
 ```hocon
-botToken = "YOUR_DISCORD_BOT_TOKEN"
+database {
+    connection-string = ""
+    password = ""
+    type = sqlite
+    username = ""
+}
 ```
-- `botToken` – Set this to your Discord bot token (found in the Discord Developer Portal).
-
-```hocon
-serverId = "YOUR_DISCORD_SERVER_ID"
-```
-- `serverId` – Set this to your Discord server (guild) ID.
+- `connection-string` – The connection string for your database (leave empty for SQLite).
+- `password` – Only needed for PostgreSQL.
+- `type` – Choose the database type (`mongodb`, `postgresql`, or `sqlite`). SQLite does not require authentication.
+- `username` – Only needed for PostgreSQL.
 
 ---
 
-### Authentication Settings
+### Discord Settings
 ```hocon
-registerChannelId = "REGISTER_CHANNEL_ID"
+discord {
+    allow-user-unlink = true
+    bot-token = ""
+    discord-server-id = ""
+}
 ```
-- `registerChannelId` – The ID of the Discord channel where users can register.
+- `allow-user-unlink` – Allows users to unlink their accounts.
+- `bot-token` – Your Discord bot token.
+- `discord-server-id` – Leave empty to allow all servers or specify a server ID.
 
-```hocon
-authRoleId = "AUTHENTICATED_ROLE_ID"
-```
-- `authRoleId` – The Discord role ID that users will receive upon successful authentication.
+#### How to Get Your Discord Bot Token
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Click **New Application** and give your bot a name.
+3. Navigate to the **Bot** section and click **Add Bot**.
+4. Under **Token**, click **Reset Token** and copy the generated token. (Keep this private!)
 
-```hocon
-requireMemberRole = true
-```
-- `requireMemberRole` – If `true`, users must have a specific role before they can register.
+#### How to Get Your Server ID
+1. In Discord, go to **User Settings** → **Advanced** → Enable **Developer Mode**.
+2. Right-click your server icon and select **Copy Server ID**.
 
-```hocon
-memberRoleId = "MEMBER_ROLE_ID"
-```
-- `memberRoleId` – The ID of the role required to register (only needed if `requireMemberRole` is `true`).
+#### How to Get Your Role ID
+1. Make sure **Developer Mode** is enabled.
+2. Go to **Server Settings** → **Roles**.
+3. Right-click on the desired role and select **Copy Role ID**.
 
 ---
 
-### Minecraft Integration
+### Login Settings
 ```hocon
-whitelistEnabled = true
+login {
+    auto-login-time = 24
+    blindness-while-login = true
+}
 ```
-- `whitelistEnabled` – If `true`, only authenticated users can join the Minecraft server.
+- `auto-login-time` – Time in hours users stay logged in automatically (set to `0` to disable).
+- `blindness-while-login` – If `true`, unauthenticated users experience blindness in-game.
 
 ```hocon
-kickUnverified = true
+login-timer {
+    enabled = true
+    first-color = GREEN
+    login-time = 60
+    second-color = YELLOW
+    second-time = 30
+    third-color = RED
+    third-time = 15
+    title = "Time remaining: "
+}
 ```
-- `kickUnverified` – If `true`, players who haven't linked their Discord accounts will be kicked from the server.
-
-```hocon
-kickMessage = "You must authenticate with Discord before joining!"
-```
-- `kickMessage` – The message shown to unverified players when they get kicked.
-
----
-
-### Logging Settings
-```hocon
-logLevel = "INFO"
-```
-- `logLevel` – Change this to `DEBUG` if you need more detailed logs for troubleshooting.
+- `enabled` – Enables the login timeout.
+- `first-color` – Timer display color when more than `secondTime` seconds remain.
+- `login-time` – Total login time allowed in seconds.
+- `second-color` – Display color when between `secondTime` and `thirdTime` seconds remain.
+- `second-time` – Time in seconds when the warning color changes.
+- `third-color` – Final stage color when under `thirdTime` seconds remain.
+- `third-time` – Time in seconds for the final stage.
+- `title` – Title displayed during the countdown.
 
 ---
 
@@ -89,7 +105,14 @@ logLevel = "INFO"
 ### Bot is not online
 ```
 - Make sure the bot token is correct.
-- Check if the bot has the `MESSAGE_SEND` and `MANAGE_ROLES` permissions in Discord.
+- Check if the bot has `MESSAGE_SEND` and `MANAGE_ROLES` permissions in Discord.
+```
+
+### Database connection issues
+```
+- Confirm that the `database.type` is set correctly.
+- For PostgreSQL or MongoDB, ensure the connection string, username, and password are correct.
+- For SQLite, no additional setup is required.
 ```
 
 ### Players are getting kicked
